@@ -78,8 +78,11 @@ func _build_ui() -> void:
     ring_style.set_border_width_all(2)
     ring_style.set_corner_radius_all(80)
     ring.add_theme_stylebox_override("panel", ring_style)
+    ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
     pad.add_child(ring)
-    ring.add_child(_pad_knob())
+    var knob := _pad_knob()
+    knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    ring.add_child(knob)
 
 func _make_button(text_value: String, pos: Vector2, button_size: Vector2) -> Button:
     var button := Button.new()
