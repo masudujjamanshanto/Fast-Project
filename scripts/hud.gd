@@ -4,8 +4,8 @@ extends CanvasLayer
 var player: CharacterBody3D
 var look_touch_id := -1
 var last_look_pos := Vector2.ZERO
-var joystick_origin := Vector2(112, 590)
 var joystick_vector := Vector2.ZERO
+var touch_sprinting := false
 
 func _ready() -> void:
     player = get_node_or_null(player_path)
@@ -17,9 +17,9 @@ func _process(_delta: float) -> void:
             float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
             float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
         )
-        var combined := keyboard if keyboard.length() > 0.05 else joystick_vector
-        player.set_move_input(combined)
-        player.set_sprinting(Input.is_key_pressed(KEY_SHIFT))
+        var movement := keyboard if keyboard.length() > 0.05 else joystick_vector
+        player.set_move_input(movement)
+        player.set_sprinting(touch_sprinting or Input.is_key_pressed(KEY_SHIFT))
 
 func _input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
@@ -60,25 +60,25 @@ func _build_ui() -> void:
     var jump := _make_button("JUMP", Vector2(1090, 570), Vector2(135, 72))
     jump.button_down.connect(_jump)
     var sprint := _make_button("SPRINT", Vector2(940, 630), Vector2(125, 58))
-    sprint.button_down.connect(func(): if player: player.set_sprinting(true))
-    sprint.button_up.connect(func(): if player: player.set_sprinting(false))
+    sprint.button_down.connect(_start_sprint)
+    sprint.button_up.connect(_stop_sprint)
 
     var pad := Control.new()
     pad.position = Vector2(28, 475)
     pad.size = Vector2(190, 190)
     pad.gui_input.connect(_on_pad_input)
     add_child(pad)
-    var ring := ColorRect.new()
+
+    var ring := Panel.new()
     ring.position = Vector2(15, 15)
     ring.size = Vector2(160, 160)
-    ring.color = Color(0.05, 0.08, 0.12, 0.34)
-    pad.add_child(ring)
     var ring_style := StyleBoxFlat.new()
     ring_style.bg_color = Color(0.05, 0.08, 0.12, 0.34)
     ring_style.border_color = Color(0.8, 0.9, 1.0, 0.55)
     ring_style.set_border_width_all(2)
     ring_style.set_corner_radius_all(80)
     ring.add_theme_stylebox_override("panel", ring_style)
+    pad.add_child(ring)
     ring.add_child(_pad_knob())
 
 func _make_button(text_value: String, pos: Vector2, button_size: Vector2) -> Button:
@@ -101,17 +101,23 @@ func _pad_knob() -> Control:
     return knob
 
 func _on_pad_input(event: InputEvent) -> void:
-    if event is InputEventScreenTouch or event is InputEventScreenDrag:
-        if event is InputEventScreenTouch and not event.pressed:
-            joystick_vector = Vector2.ZERO
-        else:
-            var local := (event.position - Vector2(123, 570))
-            joystick_vector = (local / 68.0).limit_length(1.0)
-    elif event is InputEventMouseButton:
+    if event is InputEventScreenTouch:
         if not event.pressed:
             joystick_vector = Vector2.ZERO
+        else:
+            joystick_vector = ((event.position - Vector2(95, 95)) / 68.0).limit_length(1.0)
+    elif event is InputEventScreenDrag:
+        joystick_vector = ((event.position - Vector2(95, 95)) / 68.0).limit_length(1.0)
+    elif event is InputEventMouseButton and not event.pressed:
+        joystick_vector = Vector2.ZERO
     elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-        joystick_vector = ((event.position - Vector2(123, 570)) / 68.0).limit_length(1.0)
+        joystick_vector = ((event.position - Vector2(95, 95)) / 68.0).limit_length(1.0)
+
+func _start_sprint() -> void:
+    touch_sprinting = true
+
+func _stop_sprint() -> void:
+    touch_sprinting = false
 
 func _jump() -> void:
     if player:
