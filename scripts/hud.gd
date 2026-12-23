@@ -6,6 +6,7 @@ var look_touch_id := -1
 var last_look_pos := Vector2.ZERO
 var joystick_vector := Vector2.ZERO
 var touch_sprinting := false
+var mission_label: Label
 
 func _ready() -> void:
     player = get_node_or_null(player_path)
@@ -56,6 +57,12 @@ func _build_ui() -> void:
     hint.position = Vector2(24, 82)
     hint.add_theme_font_size_override("font_size", 14)
     add_child(hint)
+
+    mission_label = Label.new()
+    mission_label.text = "MISSION: Reach the central Dhaka checkpoint"
+    mission_label.position = Vector2(24, 112)
+    mission_label.add_theme_font_size_override("font_size", 17)
+    add_child(mission_label)
 
     var jump := _make_button("JUMP", Vector2(1090, 570), Vector2(135, 72))
     jump.button_down.connect(_jump)
@@ -125,3 +132,7 @@ func _stop_sprint() -> void:
 func _jump() -> void:
     if player:
         player.request_jump()
+
+func set_mission_completed(title: String, reward: int) -> void:
+    if mission_label:
+        mission_label.text = "MISSION COMPLETE: %s  |  +৳%d" % [title, reward]
