@@ -1,22 +1,35 @@
-# PRYZEN: MIRAGE CITY — Offline Android Game
+# PRYZEN: DHAKA CITY — Offline Android Open-World Game
 
-An original, offline, third-person 3D city exploration prototype for Android, built with Godot 4.
+An original third-person 3D open-world city game for Android, built with Godot 4 and designed to run offline.
 
-## Current milestone
-- Procedurally generated modern city blocks and roads
-- Third-person player controller and follow camera
-- Touch-friendly HUD controls (move, sprint, jump, camera drag)
-- Offline-first project; no network dependency
+## Creative direction
+A modern fictionalized Dhaka-inspired city with selected recognizable local environments: Buriganga riverfront and Sadarghat-inspired terminal, Old Dhaka bazaar lanes, a Hatirjheel-inspired lake and bridge, and a modern glass-tower district. Future milestones will add recognizable original interpretations of Lalbagh Fort, Ahsan Manzil, the National Parliament complex and Shaheed Minar.
 
-## Build locally
-1. Install Godot 4.3 or newer (Standard).
+The game takes broad genre inspiration from open-world city action games (free roaming, third-person camera, vehicles, missions and city activities). It does not copy Gangstar Mirage City's code, maps, characters, art, branding, audio or other proprietary assets.
+
+## Current foundation
+- Procedurally generated modern city grid and building blocks
+- Dhaka-inspired riverfront, bazaar, lake/bridge and business district
+- Third-person character controller and follow camera
+- Basic Android touch controls and offline-first architecture
+- Android export preset and GitHub Actions APK build workflow
+
+## Build
+1. Install Godot 4.3 Standard and matching export templates.
 2. Open/import `project.godot`.
-3. Press F6/F5 to run the main scene.
-4. For Android, install matching export templates and Android SDK/JDK, configure the Android export preset, then export an APK.
+3. Run the main scene with F6/F5.
+4. For Android export, configure Android SDK/JDK and export using the Android preset. GitHub Actions is configured to build a debug APK and publish it as a workflow artifact.
 
 ## Controls
-- Desktop: WASD, Shift, Space, mouse drag.
-- Android: on-screen movement pad, sprint and jump; drag the right side to look around.
+- Desktop: WASD move, Shift sprint, Space jump, left mouse drag to look.
+- Android: left virtual pad to move, Sprint and Jump buttons, drag right side to look.
 
-## Important
-This is an early playable foundation, not a finished commercial game. Vehicles, missions, polished art, save/load, performance profiling and APK device testing are planned milestones. All assets and code are original or generated procedurally for this project.
+## Roadmap
+1. Validate the current project and Android build pipeline.
+2. Improve Dhaka districts, landmark silhouettes, roads and environmental art.
+3. Add vehicles and driving.
+4. Add missions, pedestrians, traffic and police gameplay.
+5. Add save/load, settings, audio and performance tuning for Redmi Note 14 Pro 5G.
+6. Build, install and test APK on a real Android device.
+
+This is an evolving prototype, not yet a finished or device-tested APK.
