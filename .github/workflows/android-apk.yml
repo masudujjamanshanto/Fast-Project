@@ -10,7 +10,9 @@ permissions:
 
 jobs:
   build-apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    env:
+      ANDROID_HOME: ${{ runner.tool_cache }}/android-sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,13 +23,37 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Locate Android SDK
+        shell: bash
+        run: |
+          # GitHub-hosted Ubuntu images include a preinstalled Android SDK.
+          if [ -d "$ANDROID_HOME" ]; then
+            echo "Using runner tool-cache Android SDK: $ANDROID_HOME"
+          elif [ -n "$ANDROID_SDK_ROOT" ] && [ -d "$ANDROID_SDK_ROOT" ]; then
+            echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+            echo "Using ANDROID_SDK_ROOT: $ANDROID_SDK_ROOT"
+          elif [ -d "$HOME/android-sdk" ]; then
+            echo "ANDROID_HOME=$HOME/android-sdk" >> "$GITHUB_ENV"
+            echo "Using home Android SDK"
+          else
+            echo "Android SDK not found on runner."
+            env | sort | grep -E 'ANDROID|JAVA_HOME' || true
+            exit 1
+          fi
+          SDKMANAGER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}" -type f -name sdkmanager 2>/dev/null | head -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found under Android SDK."
+            exit 1
+          fi
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          chmod +x "$SDKMANAGER"
+          "$SDKMANAGER" --version
 
       - name: Install Android SDK packages
+        shell: bash
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-          yes | sdkmanager --licenses
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Godot 4.3 and export templates
         run: |
@@ -40,6 +66,7 @@ jobs:
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
 
       - name: Configure Godot Android paths
+        shell: bash
         run: |
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
@@ -50,10 +77,13 @@ jobs:
           EOF
 
       - name: Import project and build debug APK
+        shell: bash
         run: |
           mkdir -p build
+          godot --version
           godot --headless --editor --path . --quit
           godot --headless --path . --export-debug "Android" build/PRYZEN_DHAKA_CITY-debug.apk
+          test -s build/PRYZEN_DHAKA_CITY-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -61,3 +91,4 @@ jobs:
           name: PRYZEN-DHAKA-CITY-Android-debug
           path: build/PRYZEN_DHAKA_CITY-debug.apk
           if-no-files-found: error
+          retention-days: 30
