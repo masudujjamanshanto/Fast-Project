@@ -11,8 +11,6 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-24.04
-    env:
-      ANDROID_HOME: ${{ runner.tool_cache }}/android-sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,20 +25,15 @@ jobs:
         shell: bash
         run: |
           # GitHub-hosted Ubuntu images include a preinstalled Android SDK.
-          if [ -d "$ANDROID_HOME" ]; then
-            echo "Using runner tool-cache Android SDK: $ANDROID_HOME"
-          elif [ -n "$ANDROID_SDK_ROOT" ] && [ -d "$ANDROID_SDK_ROOT" ]; then
-            echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
-            echo "Using ANDROID_SDK_ROOT: $ANDROID_SDK_ROOT"
-          elif [ -d "$HOME/android-sdk" ]; then
-            echo "ANDROID_HOME=$HOME/android-sdk" >> "$GITHUB_ENV"
-            echo "Using home Android SDK"
-          else
-            echo "Android SDK not found on runner."
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT" ]; then
+            echo "Android SDK not found in runner environment."
             env | sort | grep -E 'ANDROID|JAVA_HOME' || true
             exit 1
           fi
-          SDKMANAGER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}" -type f -name sdkmanager 2>/dev/null | head -n 1)"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "Using Android SDK: $SDK_ROOT"
+          SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager 2>/dev/null | head -n 1)"
           if [ -z "$SDKMANAGER" ]; then
             echo "sdkmanager not found under Android SDK."
             exit 1
