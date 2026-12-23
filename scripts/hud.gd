@@ -1,0 +1,118 @@
+extends CanvasLayer
+
+@export var player_path: NodePath
+var player: CharacterBody3D
+var look_touch_id := -1
+var last_look_pos := Vector2.ZERO
+var joystick_origin := Vector2(112, 590)
+var joystick_vector := Vector2.ZERO
+
+func _ready() -> void:
+    player = get_node_or_null(player_path)
+    _build_ui()
+
+func _process(_delta: float) -> void:
+    if player:
+        var keyboard := Vector2(
+            float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
+            float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
+        )
+        var combined := keyboard if keyboard.length() > 0.05 else joystick_vector
+        player.set_move_input(combined)
+        player.set_sprinting(Input.is_key_pressed(KEY_SHIFT))
+
+func _input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode == KEY_SPACE and player:
+            player.request_jump()
+    elif event is InputEventScreenTouch:
+        if event.pressed:
+            if event.position.x > get_viewport().get_visible_rect().size.x * 0.48:
+                look_touch_id = event.index
+                last_look_pos = event.position
+        elif event.index == look_touch_id:
+            look_touch_id = -1
+    elif event is InputEventScreenDrag and event.index == look_touch_id and player:
+        player.look_by(event.position - last_look_pos)
+        last_look_pos = event.position
+    elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and player:
+        player.look_by(event.relative)
+
+func _build_ui() -> void:
+    var title := Label.new()
+    title.text = "PRYZEN  |  MIRAGE CITY"
+    title.position = Vector2(24, 18)
+    title.add_theme_font_size_override("font_size", 24)
+    add_child(title)
+
+    var subtitle := Label.new()
+    subtitle.text = "OFFLINE CITY DEMO"
+    subtitle.position = Vector2(26, 50)
+    subtitle.add_theme_font_size_override("font_size", 13)
+    add_child(subtitle)
+
+    var hint := Label.new()
+    hint.text = "WASD / left pad: MOVE     Drag right side: LOOK"
+    hint.position = Vector2(24, 82)
+    hint.add_theme_font_size_override("font_size", 14)
+    add_child(hint)
+
+    var jump := _make_button("JUMP", Vector2(1090, 570), Vector2(135, 72))
+    jump.button_down.connect(_jump)
+    var sprint := _make_button("SPRINT", Vector2(940, 630), Vector2(125, 58))
+    sprint.button_down.connect(func(): if player: player.set_sprinting(true))
+    sprint.button_up.connect(func(): if player: player.set_sprinting(false))
+
+    var pad := Control.new()
+    pad.position = Vector2(28, 475)
+    pad.size = Vector2(190, 190)
+    pad.gui_input.connect(_on_pad_input)
+    add_child(pad)
+    var ring := ColorRect.new()
+    ring.position = Vector2(15, 15)
+    ring.size = Vector2(160, 160)
+    ring.color = Color(0.05, 0.08, 0.12, 0.34)
+    pad.add_child(ring)
+    var ring_style := StyleBoxFlat.new()
+    ring_style.bg_color = Color(0.05, 0.08, 0.12, 0.34)
+    ring_style.border_color = Color(0.8, 0.9, 1.0, 0.55)
+    ring_style.set_border_width_all(2)
+    ring_style.set_corner_radius_all(80)
+    ring.add_theme_stylebox_override("panel", ring_style)
+    ring.add_child(_pad_knob())
+
+func _make_button(text_value: String, pos: Vector2, button_size: Vector2) -> Button:
+    var button := Button.new()
+    button.text = text_value
+    button.position = pos
+    button.size = button_size
+    button.add_theme_font_size_override("font_size", 19)
+    add_child(button)
+    return button
+
+func _pad_knob() -> Control:
+    var knob := Panel.new()
+    knob.position = Vector2(55, 55)
+    knob.size = Vector2(50, 50)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.35, 0.65, 0.95, 0.75)
+    style.set_corner_radius_all(25)
+    knob.add_theme_stylebox_override("panel", style)
+    return knob
+
+func _on_pad_input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch or event is InputEventScreenDrag:
+        if event is InputEventScreenTouch and not event.pressed:
+            joystick_vector = Vector2.ZERO
+        else:
+            var local := (event.position - Vector2(123, 570))
+            joystick_vector = (local / 68.0).limit_length(1.0)
+    elif event is InputEventMouseButton:
+        if not event.pressed:
+            joystick_vector = Vector2.ZERO
+    elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+        joystick_vector = ((event.position - Vector2(123, 570)) / 68.0).limit_length(1.0)
+
+func _jump() -> void:
+    if player:
+        player.request_jump()
