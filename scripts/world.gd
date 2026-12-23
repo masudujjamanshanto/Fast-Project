@@ -144,7 +144,7 @@ func _make_first_mission(hud: CanvasLayer) -> void:
     sphere.radius = 5.0
     collision.shape = sphere
     mission.add_child(collision)
-    mission.completed.connect(hud.set_mission_completed)
+    mission.connect("completed", Callable(hud, "set_mission_completed"))
     add_child(mission)
 
 
