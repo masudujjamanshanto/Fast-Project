@@ -88,6 +88,35 @@ func _make_dhaka_districts() -> void:
 
     _box("DhakaDistrictSignBase", Vector3(0, 0.9, -28), Vector3(12, 1.8, 0.5), Color(0.10, 0.22, 0.18))
 
+    # Lalbagh Fort-inspired walled courtyard and gate.
+    _box("LalbaghFortCourtyard", Vector3(-72, 0.18, 76), Vector3(34, 0.35, 30), Color(0.70, 0.58, 0.43))
+    _box("LalbaghFortNorthWall", Vector3(-72, 2.0, 91), Vector3(36, 4, 1.2), Color(0.72, 0.58, 0.42))
+    _box("LalbaghFortSouthWall", Vector3(-72, 2.0, 61), Vector3(36, 4, 1.2), Color(0.72, 0.58, 0.42))
+    _box("LalbaghFortWestWall", Vector3(-90, 2.0, 76), Vector3(1.2, 4, 30), Color(0.72, 0.58, 0.42))
+    _box("LalbaghFortEastWall", Vector3(-54, 2.0, 76), Vector3(1.2, 4, 30), Color(0.72, 0.58, 0.42))
+    _box("FortGate", Vector3(-72, 3.0, 61), Vector3(8, 6, 1.8), Color(0.60, 0.42, 0.30))
+
+    # Ahsan Manzil-inspired pink palace facade.
+    _box("AhsanManzilPalace", Vector3(-72, 5.0, -104), Vector3(27, 10, 13), Color(0.82, 0.52, 0.52))
+    _box("AhsanManzilCentralDomeBase", Vector3(-72, 10.5, -104), Vector3(6, 1.0, 6), Color(0.86, 0.66, 0.62))
+    _make_cylinder("AhsanManzilDome", Vector3(-72, 13.0, -104), 3.0, 4.0, 12, Color(0.72, 0.78, 0.78))
+    for window_x in [-82.0, -76.0, -68.0, -62.0]:
+        _box("PalaceWindow", Vector3(window_x, 5.8, -97.2), Vector3(1.5, 3.0, 0.25), Color(0.18, 0.28, 0.34))
+
+    # Shaheed Minar-inspired memorial columns.
+    _box("ShaheedMinarPlatform", Vector3(70, 0.3, -18), Vector3(24, 0.6, 18), Color(0.80, 0.78, 0.70))
+    _make_cylinder("ShaheedMinarCenter", Vector3(70, 5.0, -18), 1.0, 9.0, 12, Color(0.92, 0.90, 0.84))
+    _make_cylinder("ShaheedMinarLeft", Vector3(65, 3.6, -18), 0.7, 6.2, 12, Color(0.92, 0.90, 0.84))
+    _make_cylinder("ShaheedMinarRight", Vector3(75, 3.6, -18), 0.7, 6.2, 12, Color(0.92, 0.90, 0.84))
+    _make_cylinder("ShaheedMinarWingLeft", Vector3(61, 2.5, -18), 0.55, 4.0, 12, Color(0.92, 0.90, 0.84))
+    _make_cylinder("ShaheedMinarWingRight", Vector3(79, 2.5, -18), 0.55, 4.0, 12, Color(0.92, 0.90, 0.84))
+
+    # National Parliament-inspired geometric landmark, placed in a green civic district.
+    _box("ParliamentLawn", Vector3(104, 0.08, 104), Vector3(58, 0.16, 46), Color(0.24, 0.40, 0.27))
+    _box("ParliamentMainMass", Vector3(104, 4.0, 104), Vector3(28, 8, 24), Color(0.66, 0.68, 0.65))
+    _make_cylinder("ParliamentOctagonalCore", Vector3(104, 7.0, 104), 10.0, 14.0, 8, Color(0.72, 0.73, 0.69))
+    _make_cylinder("ParliamentRoofRing", Vector3(104, 14.2, 104), 11.0, 1.0, 8, Color(0.48, 0.53, 0.54))
+
 func _make_player() -> void:
     var player := CharacterBody3D.new()
     player.name = "Player"
@@ -100,6 +129,31 @@ func _make_hud() -> void:
     hud.set_script(HUD_SCRIPT)
     hud.set("player_path", NodePath("../Player"))
     add_child(hud)
+
+
+func _make_cylinder(label: String, position: Vector3, radius: float, height: float, sides: int, color: Color) -> void:
+    var body := StaticBody3D.new()
+    body.name = label
+    body.position = position
+    var mesh := MeshInstance3D.new()
+    var cylinder := CylinderMesh.new()
+    cylinder.top_radius = radius
+    cylinder.bottom_radius = radius
+    cylinder.height = height
+    cylinder.radial_segments = sides
+    mesh.mesh = cylinder
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.78
+    mesh.material_override = material
+    body.add_child(mesh)
+    var collision := CollisionShape3D.new()
+    var shape := CylinderShape3D.new()
+    shape.radius = radius
+    shape.height = height
+    collision.shape = shape
+    body.add_child(collision)
+    add_child(body)
 
 func _box(label: String, position: Vector3, size: Vector3, color: Color) -> void:
     var body := StaticBody3D.new()
