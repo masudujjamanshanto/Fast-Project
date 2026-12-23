@@ -9,7 +9,8 @@ func _ready() -> void:
     _make_city_grid()
     _make_dhaka_districts()
     _make_player()
-    _make_hud()
+    var hud := _make_hud()
+    _make_first_mission(hud)
 
 func _setup_environment() -> void:
     var world := WorldEnvironment.new()
@@ -122,13 +123,29 @@ func _make_player() -> void:
     player.name = "Player"
     player.set_script(PLAYER_SCRIPT)
     player.position = Vector3(0, 1.1, 12)
+    player.add_to_group("player")
     add_child(player)
 
-func _make_hud() -> void:
+func _make_hud() -> CanvasLayer:
     var hud := CanvasLayer.new()
     hud.set_script(HUD_SCRIPT)
     hud.set("player_path", NodePath("../Player"))
+    hud.name = "HUD"
     add_child(hud)
+    return hud
+
+func _make_first_mission(hud: CanvasLayer) -> void:
+    var mission := Area3D.new()
+    mission.name = "FirstMissionCheckpoint"
+    mission.set_script(load("res://scripts/mission.gd"))
+    mission.position = Vector3(0, 1.0, -28)
+    var collision := CollisionShape3D.new()
+    var sphere := SphereShape3D.new()
+    sphere.radius = 5.0
+    collision.shape = sphere
+    mission.add_child(collision)
+    mission.completed.connect(hud.set_mission_completed)
+    add_child(mission)
 
 
 func _make_cylinder(label: String, position: Vector3, radius: float, height: float, sides: int, color: Color) -> void:
