@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build PRYZEN DHAKA CITY Android APK
 
 on:
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           yes | sdkmanager --licenses
 
-      - name: Install Godot 4.3
+      - name: Install Godot 4.3 and export templates
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
           unzip -q Godot_v4.3-stable_linux.x86_64.zip
@@ -53,11 +53,11 @@ jobs:
         run: |
           mkdir -p build
           godot --headless --editor --path . --quit
-          godot --headless --path . --export-debug "Android" build/PRYZEN_MIRAGE_CITY-debug.apk
+          godot --headless --path . --export-debug "Android" build/PRYZEN_DHAKA_CITY-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PRYZEN-MIRAGE-CITY-Android-debug
-          path: build/PRYZEN_MIRAGE_CITY-debug.apk
+          name: PRYZEN-DHAKA-CITY-Android-debug
+          path: build/PRYZEN_DHAKA_CITY-debug.apk
           if-no-files-found: error
