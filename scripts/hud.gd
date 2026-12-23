@@ -40,13 +40,13 @@ func _input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
     var title := Label.new()
-    title.text = "PRYZEN: MIRAGE CITY"
+    title.text = "PRYZEN: DHAKA CITY"
     title.position = Vector2(24, 18)
     title.add_theme_font_size_override("font_size", 24)
     add_child(title)
 
     var subtitle := Label.new()
-    subtitle.text = "OFFLINE CITY DEMO"
+    subtitle.text = "OFFLINE OPEN WORLD  |  DHAKA DISTRICT"
     subtitle.position = Vector2(26, 50)
     subtitle.add_theme_font_size_override("font_size", 13)
     add_child(subtitle)
