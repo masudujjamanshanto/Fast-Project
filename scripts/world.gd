@@ -3,14 +3,39 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const HUD_SCRIPT = preload("res://scripts/hud.gd")
 
+var _autosave_timer := 0.0
+var _mission_completed := false
+
 func _ready() -> void:
     _setup_environment()
     _make_ground()
     _make_city_grid()
     _make_dhaka_districts()
     _make_player()
+    var saved := GameSave.load_game()
+    if saved.has("position"):
+        $Player.position = saved["position"]
+        $Player.rotation.y = saved.get("yaw", 0.0)
+    _mission_completed = saved.get("first_mission_completed", false)
     var hud := _make_hud()
-    _make_first_mission(hud)
+    var first_mission := _make_first_mission(hud)
+    if _mission_completed:
+        first_mission.set_completed()
+
+func _process(delta: float) -> void:
+    _autosave_timer += delta
+    if _autosave_timer >= 8.0:
+        _autosave_timer = 0.0
+        _save_progress()
+
+func _save_progress() -> void:
+    var player := get_node_or_null("Player") as CharacterBody3D
+    if player:
+        GameSave.save_game(player.position, player.rotation.y, _mission_completed)
+
+func _on_first_mission_completed(_title: String, _reward: int) -> void:
+    _mission_completed = true
+    _save_progress()
 
 func _setup_environment() -> void:
     var world := WorldEnvironment.new()
@@ -134,7 +159,7 @@ func _make_hud() -> CanvasLayer:
     add_child(hud)
     return hud
 
-func _make_first_mission(hud: CanvasLayer) -> void:
+func _make_first_mission(hud: CanvasLayer) -> Area3D:
     var mission := Area3D.new()
     mission.name = "FirstMissionCheckpoint"
     mission.set_script(load("res://scripts/mission.gd"))
@@ -145,7 +170,9 @@ func _make_first_mission(hud: CanvasLayer) -> void:
     collision.shape = sphere
     mission.add_child(collision)
     mission.connect("completed", Callable(hud, "set_mission_completed"))
+    mission.completed.connect(_on_first_mission_completed)
     add_child(mission)
+    return mission
 
 
 func _make_cylinder(label: String, position: Vector3, radius: float, height: float, sides: int, color: Color) -> void:
