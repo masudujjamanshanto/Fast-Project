@@ -94,7 +94,7 @@ func _make_dhaka_districts() -> void:
     for row in range(3):
         for col in range(4):
             var p := Vector3(-58 + col * 8.0, 0, -55 + row * 9.0)
-            var shop_color := [Color(0.72,0.38,0.22), Color(0.72,0.62,0.30), Color(0.30,0.48,0.42), Color(0.55,0.34,0.32)][(row + col) % 4]
+            var shop_color: Color = [Color(0.72,0.38,0.22), Color(0.72,0.62,0.30), Color(0.30,0.48,0.42), Color(0.55,0.34,0.32)][(row + col) % 4]
             _box("OldDhakaBazaarShop", p + Vector3(0, 2.2, 0), Vector3(6.5, 4.4, 6.5), shop_color)
             _box("ShopAwning", p + Vector3(0, 3.0, 3.35), Vector3(6.2, 0.35, 0.35), Color(0.78, 0.18, 0.16))
 
