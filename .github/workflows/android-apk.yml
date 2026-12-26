@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
 
       - name: Install Godot 4.3 and export templates
         run: |
@@ -74,7 +74,7 @@ jobs:
           mkdir -p build
           godot --version
           godot --headless --editor --path . --quit
-          godot --headless --path . --export-debug "Android" build/PRYZEN_DHAKA_CITY-debug.apk
+          godot --headless --verbose --path . --export-debug "Android" build/PRYZEN_DHAKA_CITY-debug.apk
           test -s build/PRYZEN_DHAKA_CITY-debug.apk
 
       - name: Upload APK artifact
