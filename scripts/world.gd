@@ -2,6 +2,7 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const HUD_SCRIPT = preload("res://scripts/hud.gd")
+const TRAFFIC_SCRIPT = preload("res://scripts/traffic_vehicle.gd")
 
 var _autosave_timer := 0.0
 var _mission_completed := false
@@ -11,6 +12,7 @@ func _ready() -> void:
     _make_ground()
     _make_city_grid()
     _make_dhaka_districts()
+    _make_traffic()
     _make_player()
     var saved := GameSave.load_game()
     if saved.has("position"):
@@ -142,6 +144,31 @@ func _make_dhaka_districts() -> void:
     _box("ParliamentMainMass", Vector3(104, 4.0, 104), Vector3(28, 8, 24), Color(0.66, 0.68, 0.65))
     _make_cylinder("ParliamentOctagonalCore", Vector3(104, 7.0, 104), 10.0, 14.0, 8, Color(0.72, 0.73, 0.69))
     _make_cylinder("ParliamentRoofRing", Vector3(104, 14.2, 104), 11.0, 1.0, 8, Color(0.48, 0.53, 0.54))
+
+
+func _make_traffic() -> void:
+    # Lightweight, deterministic ambient traffic keeps the main avenues alive offline.
+    var lanes := [
+        {"z": -90.0, "start": -125.0, "end": 125.0, "direction": 1.0},
+        {"z": -60.0, "start": 125.0, "end": -125.0, "direction": -1.0},
+        {"z": 30.0, "start": -125.0, "end": 125.0, "direction": 1.0},
+        {"z": 60.0, "start": 125.0, "end": -125.0, "direction": -1.0}
+    ]
+    var colors := [Color(0.78, 0.18, 0.12), Color(0.82, 0.72, 0.22), Color(0.18, 0.38, 0.68), Color(0.72, 0.72, 0.68)]
+    for lane_index in range(lanes.size()):
+        var lane: Dictionary = lanes[lane_index]
+        for vehicle_index in range(3):
+            var vehicle := Node3D.new()
+            vehicle.name = "DhakaTraffic_%d_%d" % [lane_index, vehicle_index]
+            vehicle.set_script(TRAFFIC_SCRIPT)
+            vehicle.set("lane_z", lane["z"] + (1.4 if lane["direction"] > 0.0 else -1.4))
+            vehicle.set("start_x", lane["start"])
+            vehicle.set("end_x", lane["end"])
+            vehicle.set("direction", lane["direction"])
+            vehicle.set("cruise_speed", 5.5 + float((lane_index + vehicle_index) % 4) * 1.3)
+            vehicle.set("body_color", colors[(lane_index + vehicle_index) % colors.size()])
+            vehicle.set("auto_rickshaw", vehicle_index == 2)
+            add_child(vehicle)
 
 func _make_player() -> void:
     var player := CharacterBody3D.new()
