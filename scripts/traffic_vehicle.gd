@@ -10,14 +10,16 @@ extends Node3D
 
 func _ready() -> void:
     position = Vector3(start_x, 0.0, lane_z)
+    # Vehicle meshes face +X; reverse the body for lanes travelling toward -X.
+    rotation.y = 0.0 if direction > 0.0 else PI
     _build_vehicle()
 
 func _process(delta: float) -> void:
     position.x += cruise_speed * direction * delta
     if direction > 0.0 and position.x > end_x:
         position.x = start_x
-    elif direction < 0.0 and position.x < start_x:
-        position.x = end_x
+    elif direction < 0.0 and position.x < end_x:
+        position.x = start_x
 
 func _build_vehicle() -> void:
     var chassis_size := Vector3(2.8, 0.72, 1.45) if not auto_rickshaw else Vector3(1.8, 0.85, 1.25)
