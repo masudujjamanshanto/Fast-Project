@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const HUD_SCRIPT = preload("res://scripts/hud.gd")
 const TRAFFIC_SCRIPT = preload("res://scripts/traffic_vehicle.gd")
+const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
 
 var _autosave_timer := 0.0
 var _mission_completed := false
@@ -13,6 +14,7 @@ func _ready() -> void:
     _make_city_grid()
     _make_dhaka_districts()
     _make_traffic()
+    _make_pedestrians()
     _make_player()
     var saved := GameSave.load_game()
     if saved.has("position"):
@@ -169,6 +171,31 @@ func _make_traffic() -> void:
             vehicle.set("body_color", colors[(lane_index + vehicle_index) % colors.size()])
             vehicle.set("auto_rickshaw", vehicle_index == 2)
             add_child(vehicle)
+
+
+func _make_pedestrians() -> void:
+    # Small offline ambient crowd on plazas and pedestrian areas, away from traffic lanes.
+    var pedestrian_spots := [
+        Vector3(-68, 0.0, -42), Vector3(-52, 0.0, -42),
+        Vector3(-68, 0.0, -25), Vector3(-48, 0.0, -24),
+        Vector3(18, 0.0, 16), Vector3(24, 0.0, 22),
+        Vector3(78, 0.0, -104), Vector3(104, 0.0, -104),
+        Vector3(-72, 0.0, 48), Vector3(92, 0.0, 92)
+    ]
+    var shirts := [
+        Color(0.18, 0.38, 0.62), Color(0.55, 0.24, 0.18),
+        Color(0.22, 0.48, 0.32), Color(0.62, 0.48, 0.20),
+        Color(0.36, 0.30, 0.58)
+    ]
+    for index in range(pedestrian_spots.size()):
+        var pedestrian := Node3D.new()
+        pedestrian.name = "DhakaPedestrian_%02d" % index
+        pedestrian.set_script(PEDESTRIAN_SCRIPT)
+        pedestrian.position = pedestrian_spots[index]
+        pedestrian.set("walk_speed", 0.85 + float(index % 4) * 0.16)
+        pedestrian.set("patrol_radius", 3.0 + float(index % 3))
+        pedestrian.set("shirt_color", shirts[index % shirts.size()])
+        add_child(pedestrian)
 
 func _make_player() -> void:
     var player := CharacterBody3D.new()
