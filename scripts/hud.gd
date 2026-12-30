@@ -24,8 +24,10 @@ func _process(_delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
-        if event.keycode == KEY_SPACE and player:
+        if event.keycode == KEY_SPACE and player and not is_instance_valid(player.driving_vehicle):
             player.request_jump()
+        elif event.keycode == KEY_E and player:
+            player.toggle_nearby_vehicle()
     elif event is InputEventScreenTouch:
         if event.pressed:
             if event.position.x > get_viewport().get_visible_rect().size.x * 0.48:
@@ -53,7 +55,7 @@ func _build_ui() -> void:
     add_child(subtitle)
 
     var hint := Label.new()
-    hint.text = "WASD / left pad: MOVE     Drag right side: LOOK"
+    hint.text = "WASD / left pad: MOVE     Drag right side: LOOK     E: ENTER / EXIT"
     hint.position = Vector2(24, 82)
     hint.add_theme_font_size_override("font_size", 14)
     add_child(hint)
@@ -69,6 +71,8 @@ func _build_ui() -> void:
     var sprint := _make_button("SPRINT", Vector2(940, 630), Vector2(125, 58))
     sprint.button_down.connect(_start_sprint)
     sprint.button_up.connect(_stop_sprint)
+    var vehicle_button := _make_button("ENTER / EXIT", Vector2(940, 550), Vector2(190, 64))
+    vehicle_button.pressed.connect(_toggle_vehicle)
 
     var pad := Control.new()
     pad.position = Vector2(28, 475)
@@ -130,8 +134,12 @@ func _stop_sprint() -> void:
     touch_sprinting = false
 
 func _jump() -> void:
-    if player:
+    if player and not is_instance_valid(player.driving_vehicle):
         player.request_jump()
+
+func _toggle_vehicle() -> void:
+    if player:
+        player.toggle_nearby_vehicle()
 
 func set_mission_completed(title: String, reward: int) -> void:
     if mission_label:
