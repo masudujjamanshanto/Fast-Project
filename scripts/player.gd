@@ -65,6 +65,10 @@ func toggle_nearby_vehicle() -> void:
 
 func set_driving_vehicle(vehicle: Node3D) -> void:
     driving_vehicle = vehicle
+    if vehicle == null and camera_pivot:
+        var player_camera := camera_pivot.get_node_or_null("Camera3D") as Camera3D
+        if player_camera:
+            player_camera.current = true
 
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
