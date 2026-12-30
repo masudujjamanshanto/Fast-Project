@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const HUD_SCRIPT = preload("res://scripts/hud.gd")
 const TRAFFIC_SCRIPT = preload("res://scripts/traffic_vehicle.gd")
 const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
+const DRIVABLE_VEHICLE_SCRIPT = preload("res://scripts/drivable_vehicle.gd")
 
 var _autosave_timer := 0.0
 var _mission_completed := false
@@ -16,6 +17,7 @@ func _ready() -> void:
     _make_traffic()
     _make_pedestrians()
     _make_player()
+    _make_drivable_vehicle()
     var saved := GameSave.load_game()
     if saved.has("position"):
         $Player.position = saved["position"]
@@ -196,6 +198,14 @@ func _make_pedestrians() -> void:
         pedestrian.set("patrol_radius", 3.0 + float(index % 3))
         pedestrian.set("shirt_color", shirts[index % shirts.size()])
         add_child(pedestrian)
+
+func _make_drivable_vehicle() -> void:
+    var vehicle := CharacterBody3D.new()
+    vehicle.name = "PlayerCar"
+    vehicle.set_script(DRIVABLE_VEHICLE_SCRIPT)
+    vehicle.position = Vector3(8.0, 0.0, 12.0)
+    vehicle.rotation.y = PI
+    add_child(vehicle)
 
 func _make_player() -> void:
     var player := CharacterBody3D.new()
