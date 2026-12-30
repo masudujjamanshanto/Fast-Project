@@ -39,9 +39,10 @@ func _save_progress() -> void:
     if player:
         var save_position := player.position
         var save_yaw := player.rotation.y
-        if is_instance_valid(player.driving_vehicle):
-            save_position = player.driving_vehicle.position
-            save_yaw = player.driving_vehicle.rotation.y
+        var driven_vehicle := player.get("driving_vehicle") as Node3D
+        if is_instance_valid(driven_vehicle):
+            save_position = driven_vehicle.position
+            save_yaw = driven_vehicle.rotation.y
         GameSave.save_game(save_position, save_yaw, _mission_completed)
 
 func _on_first_mission_completed(_title: String, _reward: int) -> void:
