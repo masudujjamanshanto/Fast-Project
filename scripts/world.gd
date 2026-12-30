@@ -37,7 +37,12 @@ func _process(delta: float) -> void:
 func _save_progress() -> void:
     var player := get_node_or_null("Player") as CharacterBody3D
     if player:
-        GameSave.save_game(player.position, player.rotation.y, _mission_completed)
+        var save_position := player.position
+        var save_yaw := player.rotation.y
+        if is_instance_valid(player.driving_vehicle):
+            save_position = player.driving_vehicle.position
+            save_yaw = player.driving_vehicle.rotation.y
+        GameSave.save_game(save_position, save_yaw, _mission_completed)
 
 func _on_first_mission_completed(_title: String, _reward: int) -> void:
     _mission_completed = true
@@ -203,7 +208,7 @@ func _make_drivable_vehicle() -> void:
     var vehicle := CharacterBody3D.new()
     vehicle.name = "PlayerCar"
     vehicle.set_script(DRIVABLE_VEHICLE_SCRIPT)
-    vehicle.position = Vector3(8.0, 0.0, 12.0)
+    vehicle.position = Vector3(3.0, 0.0, 12.0)
     vehicle.rotation.y = PI
     add_child(vehicle)
 
