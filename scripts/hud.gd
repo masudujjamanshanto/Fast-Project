@@ -24,7 +24,7 @@ func _process(_delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
-        if event.keycode == KEY_SPACE and player and not is_instance_valid(player.driving_vehicle):
+        if event.keycode == KEY_SPACE and player and not is_instance_valid(player.get("driving_vehicle")):
             player.request_jump()
         elif event.keycode == KEY_E and player:
             player.toggle_nearby_vehicle()
