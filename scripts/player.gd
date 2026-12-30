@@ -29,7 +29,7 @@ func _ready() -> void:
 func set_move_input(value: Vector2) -> void:
     move_input = value.limit_length(1.0)
     if is_instance_valid(driving_vehicle):
-        driving_vehicle.set_drive_input(move_input)
+        driving_vehicle.call("set_drive_input", move_input)
 
 func set_sprinting(value: bool) -> void:
     sprinting = value
@@ -47,7 +47,7 @@ func look_by(delta_pixels: Vector2) -> void:
 
 func toggle_nearby_vehicle() -> void:
     if is_instance_valid(driving_vehicle):
-        driving_vehicle.exit_vehicle()
+        driving_vehicle.call("exit_vehicle")
         return
     var nearest: Node3D
     var nearest_distance := 5.0
@@ -61,7 +61,7 @@ func toggle_nearby_vehicle() -> void:
         driving_vehicle = nearest
         visible = false
         set_physics_process(false)
-        nearest.enter_vehicle(self)
+        nearest.call("enter_vehicle", self)
 
 func set_driving_vehicle(vehicle: Node3D) -> void:
     driving_vehicle = vehicle
