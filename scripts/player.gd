@@ -12,6 +12,7 @@ var move_input := Vector2.ZERO
 var sprinting := false
 var jump_requested := false
 var camera_pivot: Node3D
+var driving_vehicle: CharacterBody3D
 
 func _ready() -> void:
     _add_visual()
@@ -27,6 +28,8 @@ func _ready() -> void:
 
 func set_move_input(value: Vector2) -> void:
     move_input = value.limit_length(1.0)
+    if is_instance_valid(driving_vehicle):
+        driving_vehicle.set_drive_input(move_input)
 
 func set_sprinting(value: bool) -> void:
     sprinting = value
@@ -35,10 +38,33 @@ func request_jump() -> void:
     jump_requested = true
 
 func look_by(delta_pixels: Vector2) -> void:
+    if is_instance_valid(driving_vehicle):
+        return
     yaw -= delta_pixels.x * look_sensitivity
     pitch = clamp(pitch - delta_pixels.y * look_sensitivity, -0.75, 0.28)
     rotation.y = yaw
     camera_pivot.rotation.x = pitch
+
+func toggle_nearby_vehicle() -> void:
+    if is_instance_valid(driving_vehicle):
+        driving_vehicle.exit_vehicle()
+        return
+    var nearest: Node3D
+    var nearest_distance := 5.0
+    for candidate in get_tree().get_nodes_in_group("drivable_vehicle"):
+        if candidate is Node3D:
+            var distance := global_position.distance_to(candidate.global_position)
+            if distance < nearest_distance:
+                nearest = candidate
+                nearest_distance = distance
+    if nearest:
+        driving_vehicle = nearest
+        visible = false
+        set_physics_process(false)
+        nearest.enter_vehicle(self)
+
+func set_driving_vehicle(vehicle: Node3D) -> void:
+    driving_vehicle = vehicle
 
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
@@ -46,7 +72,6 @@ func _physics_process(delta: float) -> void:
     if jump_requested and is_on_floor():
         velocity.y = jump_velocity
     jump_requested = false
-
     var direction := (transform.basis * Vector3(move_input.x, 0, move_input.y)).normalized()
     var speed := sprint_speed if sprinting else walk_speed
     if direction.length() > 0.01:
