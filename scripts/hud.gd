@@ -73,6 +73,9 @@ func _build_ui() -> void:
     sprint.button_up.connect(_stop_sprint)
     var vehicle_button := _make_button("ENTER / EXIT", Vector2(940, 550), Vector2(190, 64))
     vehicle_button.pressed.connect(_toggle_vehicle)
+    var brake_button := _make_button("BRAKE", Vector2(1090, 650), Vector2(135, 64))
+    brake_button.button_down.connect(_start_brake)
+    brake_button.button_up.connect(_stop_brake)
 
     var pad := Control.new()
     pad.position = Vector2(28, 475)
@@ -140,6 +143,14 @@ func _jump() -> void:
 func _toggle_vehicle() -> void:
     if player:
         player.toggle_nearby_vehicle()
+
+func _start_brake() -> void:
+    if player and is_instance_valid(player.driving_vehicle):
+        player.driving_vehicle.call("set_handbrake", true)
+
+func _stop_brake() -> void:
+    if player and is_instance_valid(player.driving_vehicle):
+        player.driving_vehicle.call("set_handbrake", false)
 
 func set_mission_completed(title: String, reward: int) -> void:
     if mission_label:
