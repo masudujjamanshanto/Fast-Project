@@ -8,6 +8,7 @@ extends CharacterBody3D
 var _throttle := 0.0
 var _steering := 0.0
 var _speed := 0.0
+var _handbrake := false
 var _driver: Node3D
 var _camera: Camera3D
 
@@ -25,6 +26,9 @@ func set_drive_input(value: Vector2) -> void:
     _steering = clampf(value.x, -1.0, 1.0)
     _throttle = clampf(-value.y, -1.0, 1.0)
 
+func set_handbrake(active: bool) -> void:
+    _handbrake = active
+
 func enter_vehicle(driver: Node3D) -> void:
     _driver = driver
     _camera.current = true
@@ -36,18 +40,22 @@ func exit_vehicle() -> void:
         _driver.visible = true
         _driver.set_physics_process(true)
     _driver = null
+    _handbrake = false
     _camera.current = false
 
 func _physics_process(delta: float) -> void:
     if _driver == null:
         return
-    if absf(_throttle) > 0.05:
+    if _handbrake:
+        _speed = move_toward(_speed, 0.0, brake_rate * 3.2 * delta)
+    elif absf(_throttle) > 0.05:
         _speed = move_toward(_speed, _throttle * max_speed, acceleration * delta)
     else:
         _speed = move_toward(_speed, 0.0, brake_rate * delta)
     if absf(_speed) > 0.25:
         var reverse_sign := 1.0 if _speed >= 0.0 else -1.0
-        rotate_y(-_steering * steering_rate * delta * reverse_sign * clampf(absf(_speed) / 5.0, 0.2, 1.0))
+        var steering_scale := 0.45 if _handbrake else 1.0
+        rotate_y(-_steering * steering_rate * delta * reverse_sign * steering_scale * clampf(absf(_speed) / 5.0, 0.2, 1.0))
     velocity = -global_transform.basis.z * _speed
     move_and_slide()
 
