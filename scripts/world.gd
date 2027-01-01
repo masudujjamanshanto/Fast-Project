@@ -22,6 +22,9 @@ func _ready() -> void:
     if saved.has("position"):
         $Player.position = saved["position"]
         $Player.rotation.y = saved.get("yaw", 0.0)
+    if saved.has("vehicle_position"):
+        $PlayerCar.position = saved["vehicle_position"]
+        $PlayerCar.rotation.y = saved.get("vehicle_yaw", PI)
     _mission_completed = saved.get("first_mission_completed", false)
     var hud := _make_hud()
     var first_mission := _make_first_mission(hud)
@@ -37,13 +40,13 @@ func _process(delta: float) -> void:
 func _save_progress() -> void:
     var player := get_node_or_null("Player") as CharacterBody3D
     if player:
-        var save_position := player.position
-        var save_yaw := player.rotation.y
-        var driven_vehicle := player.get("driving_vehicle") as Node3D
-        if is_instance_valid(driven_vehicle):
-            save_position = driven_vehicle.position
-            save_yaw = driven_vehicle.rotation.y
-        GameSave.save_game(save_position, save_yaw, _mission_completed)
+        var vehicle_position := Vector3(3.0, 0.0, 12.0)
+        var vehicle_yaw := PI
+        var vehicle := get_node_or_null("PlayerCar") as Node3D
+        if is_instance_valid(vehicle):
+            vehicle_position = vehicle.position
+            vehicle_yaw = vehicle.rotation.y
+        GameSave.save_game(player.position, player.rotation.y, _mission_completed, vehicle_position, vehicle_yaw)
 
 func _on_first_mission_completed(_title: String, _reward: int) -> void:
     _mission_completed = true
