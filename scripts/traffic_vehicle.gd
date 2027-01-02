@@ -13,6 +13,7 @@ func _ready() -> void:
     # Vehicle meshes face +X; reverse the body for lanes travelling toward -X.
     rotation.y = 0.0 if direction > 0.0 else PI
     _build_vehicle()
+    _add_impact_area()
 
 func _process(delta: float) -> void:
     position.x += cruise_speed * direction * delta
@@ -20,6 +21,21 @@ func _process(delta: float) -> void:
         position.x = start_x
     elif direction < 0.0 and position.x < end_x:
         position.x = start_x
+
+func _add_impact_area() -> void:
+    var impact_area := Area3D.new()
+    impact_area.name = "TrafficImpactArea"
+    impact_area.collision_layer = 4
+    impact_area.collision_mask = 0
+    impact_area.monitoring = false
+    impact_area.monitorable = true
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(3.0 if not auto_rickshaw else 2.0, 1.8, 1.7)
+    collision.shape = shape
+    collision.position.y = 0.9
+    impact_area.add_child(collision)
+    add_child(impact_area)
 
 func _build_vehicle() -> void:
     var chassis_size := Vector3(2.8, 0.72, 1.45) if not auto_rickshaw else Vector3(1.8, 0.85, 1.25)
